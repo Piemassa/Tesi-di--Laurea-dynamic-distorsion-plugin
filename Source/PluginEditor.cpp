@@ -61,6 +61,20 @@ Primo_distoAudioProcessorEditor::Primo_distoAudioProcessorEditor (Primo_distoAud
     addAndMakeVisible(*bandMid);
     addAndMakeVisible(*bandHigh);
     
+    //GAIN KNOB
+    inputGainKnob  = std::make_unique<LabeledKnob> (parameters, Parameters::nameGainIn,  "GainIn");
+    outputGainKnob = std::make_unique<LabeledKnob> (parameters, Parameters::nameGainOut, "GainOut");
+    addAndMakeVisible(*inputGainKnob);
+    addAndMakeVisible(*outputGainKnob);
+    //CROSSOVER KNOB
+    crossLowKnob = std::make_unique<CrossoverKnob> (parameters, Parameters::nameFreqCrossLow, "Low / Mid");
+    crossMidKnob = std::make_unique<CrossoverKnob> (parameters, Parameters::nameFreqCrossMid, "Mid / High");
+    addAndMakeVisible (*crossLowKnob);
+    addAndMakeVisible (*crossMidKnob);
+    crossLowKnob->getSlider().onValueChange = [this] {  enforceCrossoverOrder(true);  };
+    crossMidKnob->getSlider().onValueChange = [this] {  enforceCrossoverOrder(false);  };
+    
+    
     setResizable (true, true);
     setResizeLimits (800, 500, 1600, 900);
     setSize (1000, 600);
@@ -81,11 +95,25 @@ void Primo_distoAudioProcessorEditor::paint (juce::Graphics& g)
 void Primo_distoAudioProcessorEditor::resized()
 {
     
-    auto area = getLocalBounds().reduced(20);
-    
-    //METER
-    meterIn.Component::setBounds  (area.removeFromLeft (60));
-    meterOut.Component::setBounds (area.removeFromRight (60));
+    auto area = getLocalBounds().reduced (20);
+
+    const int knobH = juce::jlimit (80, 120, area.getHeight() / 4);
+    const int colW  = juce::jlimit (60, 90, getWidth() / 14);
+
+    auto leftCol  = area.removeFromLeft  (colW);
+    auto rightCol = area.removeFromRight (colW);
+
+    // KNOB VOLUME (sotto i meter)
+    if (inputGainKnob != nullptr)
+        inputGainKnob->setBounds (leftCol.removeFromBottom (knobH));
+
+    if (outputGainKnob != nullptr)
+        outputGainKnob->setBounds (rightCol.removeFromBottom (knobH));
+
+    // METER
+    meterIn.Component::setBounds  (leftCol.withTrimmedBottom (6));
+    meterOut.Component::setBounds (rightCol.withTrimmedBottom (6));
+
     area.reduce (10, 0);
     
     
@@ -99,19 +127,25 @@ void Primo_distoAudioProcessorEditor::resized()
     button.setBounds (bottom.removeFromLeft (60).reduced (2, 5));
     
     // BANDE
-    const int bandWidth = area.getWidth() / 3;
-    bandLow->setBounds  (area.removeFromLeft (bandWidth));
-    bandMid->setBounds  (area.removeFromLeft (bandWidth));
-    bandHigh->setBounds (area);
+    const int cw = juce::jlimit (70, 100, getWidth() / 12);          // larghezza bolla
+    const int ch = juce::jlimit (100, 130, area.getHeight() / 3);    // altezza bolla
+    const int inset = cw / 2;
+
+    auto bandsArea = area;
+    const int bandWidth = bandsArea.getWidth() / 3;
+
+    bandLow->setBounds  (bandsArea.removeFromLeft (bandWidth));
+    bandMid->setBounds  (bandsArea.removeFromLeft (bandWidth));
+    bandHigh->setBounds (bandsArea);
+
+    bandLow->setSideInsets  (0, inset);
+    bandMid->setSideInsets  (inset, inset);
+    bandHigh->setSideInsets (inset, 0);
+
+    const int cy = area.getCentreY();
+    crossLowKnob->setBounds (juce::Rectangle<int> (cw, ch).withCentre ({ bandMid->getX(),  cy }));
+    crossMidKnob->setBounds (juce::Rectangle<int> (cw, ch).withCentre ({ bandHigh->getX(), cy }));
     
-//    driveButton[0].setBounds(180 - 90, 549, 50, 30);
-//    driveButton[1].setBounds(240 - 90, 549, 50, 30);
-//    driveButton[2].setBounds(300 - 90, 549, 50, 30);
-//    driveButton[3].setBounds(360 - 90, 549, 50, 30);
-//    driveButton[4].setBounds(420 - 90, 549, 50, 30);
-//    
-//    //module order button
-//    moduleOrder.setBounds(425, 549, 150, 30);
     
     
 }
@@ -124,5 +158,45 @@ void Primo_distoAudioProcessorEditor::updateModeButtons (float newValue)
     if (juce::isPositiveAndBelow (index, 5))
     {
         driveButton[index].setToggleState (true, juce::dontSendNotification);
+    }
+}
+
+void Primo_distoAudioProcessorEditor::enforceCrossoverOrder (bool lowMoved)
+{
+    if (isEnforcingCrossover)
+        return;
+
+    const juce::ScopedValueSetter<bool> guard (isEnforcingCrossover, true);
+
+    auto* pLow = parameters.getParameter (Parameters::nameFreqCrossLow);
+    auto* pMid = parameters.getParameter (Parameters::nameFreqCrossMid);
+    if (pLow == nullptr || pMid == nullptr)
+        return;
+
+    const float ratio = Parameters::crossMinRatio;
+
+    if (lowMoved)
+    {
+        const float low = (float) crossLowKnob->getSlider().getValue();
+        const float mid = pMid->convertFrom0to1 (pMid->getValue());
+
+        if (mid < low * ratio)
+        {
+            pMid->beginChangeGesture();
+            pMid->setValueNotifyingHost (pMid->convertTo0to1 (low * ratio));
+            pMid->endChangeGesture();
+        }
+    }
+    else
+    {
+        const float mid = (float) crossMidKnob->getSlider().getValue();
+        const float low = pLow->convertFrom0to1 (pLow->getValue());
+
+        if (low > mid / ratio)
+        {
+            pLow->beginChangeGesture();
+            pLow->setValueNotifyingHost (pLow->convertTo0to1 (mid / ratio));
+            pLow->endChangeGesture();
+        }
     }
 }

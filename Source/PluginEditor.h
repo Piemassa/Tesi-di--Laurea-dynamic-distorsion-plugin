@@ -5,6 +5,8 @@
 #include "PluginProcessor.h"
 #include "VerticalMeter.h"
 #include "BandComponent.h"
+#include "CrossOverKnob.h"
+#include "LabeledKnob.h"
 
 typedef AudioProcessorValueTreeState::SliderAttachment SliderAttachment;
 typedef AudioProcessorValueTreeState::ButtonAttachment ButtonAttachment;
@@ -34,6 +36,12 @@ private:
 
     juce::TextButton driveButton[5];
     juce::ComboBox moduleOrder;
+    
+    std::unique_ptr<LabeledKnob> inputGainKnob, outputGainKnob;
+    
+    void enforceCrossoverOrder (bool lowMoved);
+    bool isEnforcingCrossover = false;
+    std::unique_ptr<CrossoverKnob> crossLowKnob, crossMidKnob;
     
 
     //gli attachment vanno dichiarati per ultimi in modo che vengano distrutti prima degli slider

@@ -14,8 +14,11 @@ class BandComponent : public juce::Component
      
         void paint (juce::Graphics&) override;
         void resized() override;
+    
+    void setSideInsets(int left, int right);
      
     private:
+    
         const int band;
      
         LabeledKnob driveKnob;
@@ -24,6 +27,7 @@ class BandComponent : public juce::Component
     
         juce::TextButton driveON,transientON;
     
+        int leftInset = 0, rightInset = 0;
     
         std::unique_ptr<ButtonAttachment> driveByAttachment;
         std::unique_ptr<ButtonAttachment> transientByAttachment;

@@ -29,6 +29,13 @@ namespace Parameters
     static const String nameTransientBypassMid  = "TRANSIENTBYPASSMID";
     static const String nameTransientBypassHigh = "TRANSIENTBYPASSHIGH";
 
+    static const String nameFreqCrossLow = "FREQCROSSLOW";
+    static const String nameFreqCrossMid = "FREQCROSSMID";
+
+    static const String nameGainIn = "GAININ";
+
+    static const String nameGainOut = "GAINOUT";
+
     static const String nameOrder = "ORDER";
 
     //==============================================================================
@@ -40,6 +47,11 @@ namespace Parameters
     static const bool  defaultDriveBypass     = true;
     static const bool  defaultTransientBypass = true;
     static const int   defaultOrder           = 0;
+    static const float defaultGainIn          = 0;
+    static const float defaultGainOut         = 0;
+    static const float defaultFreqCrossLow    = 250.0f;
+    static const float defaultFreqCrossMid    = 2500.0f;
+    static const float crossMinRatio          = 1.5f;
 
     //==============================================================================
     static AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
@@ -69,6 +81,20 @@ namespace Parameters
         params.push_back (std::make_unique<AudioParameterBool> (ParameterID (nameTransientBypassHigh, 1), "TransientBypass", defaultTransientBypass));
 
         params.push_back (std::make_unique<AudioParameterInt> (ParameterID (nameOrder, 1), "Order", 0, 1, defaultOrder));
+        
+        params.push_back (std::make_unique<AudioParameterFloat> (ParameterID (nameGainIn, 1), "GainIn", NormalisableRange<float>(-24.0f, 24.0f, 0.1f), defaultGainIn));
+        
+        params.push_back (std::make_unique<AudioParameterFloat> (ParameterID (nameGainOut, 1), "GainOut", NormalisableRange<float>(-24.0f, 24.0f, 0.1f), defaultGainOut));
+        
+        NormalisableRange<float> lowCrossRange (20.0f, 10000.0f, 0.1f);
+        lowCrossRange.setSkewForCentre(250.0f);
+        NormalisableRange<float> midCrossRange (200.0f, 20000.0f, 0.1f);
+        midCrossRange.setSkewForCentre(2500.0f);
+        
+        params.push_back (std::make_unique<AudioParameterFloat> (ParameterID (nameFreqCrossLow, 1), "FreqCrossLow", lowCrossRange, defaultFreqCrossLow));
+        
+        params.push_back (std::make_unique<AudioParameterFloat> (ParameterID (nameFreqCrossMid, 1), "FreqCrossMid", midCrossRange, defaultFreqCrossMid));
+        
 
         return { params.begin(), params.end() };
     }

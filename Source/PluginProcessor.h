@@ -60,6 +60,10 @@ class Primo_distoAudioProcessor  : public juce::AudioProcessor, public AudioProc
 
 private:
     
+
+    
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothInput, smoothOutput;
+    
     //vettore moduli
     std::vector<AudioModuleType> moduleChain {
         AudioModuleType::TransientShaperModule, AudioModuleType::DistorsionModule
@@ -77,19 +81,20 @@ private:
     juce::dsp::LinkwitzRileyFilter<float> highCrossoverLowPass;
     juce::dsp::LinkwitzRileyFilter<float> highCrossoverHighPass;
     
-    //bufferseparati per le 3 bande
+    void updateCrossoverFreq();
     
-    juce::AudioBuffer<float> lowBuffer;
-    juce::AudioBuffer<float> midBuffer;
-    juce::AudioBuffer<float> highBuffer;
+    //buffer e block separati per le 3 bande
+    
+    juce::AudioBuffer<float> lowBuffer, midBuffer, highBuffer;
+
     
     //frequenze di crossover
-    
-    float lowFreq, highFreq;
-    
+    juce::Atomic<float> lowFreq, highFreq;
     
     juce::dsp::Oversampling<float>  m_Oversampler;
     void parameterChanged(const String& paramID, float newValue) override;
+    
+    void synchAllParameters();
     
     void updateModuleOrder(int orderChoice);
     

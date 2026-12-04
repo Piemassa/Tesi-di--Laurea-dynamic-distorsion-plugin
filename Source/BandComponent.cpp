@@ -163,7 +163,9 @@ void BandComponent::paint (juce::Graphics& g)
 void BandComponent::resized()
 {
     auto area = getLocalBounds().reduced (8);
-    area.removeFromTop (20);                       //titolo
+    area.removeFromLeft  (leftInset);
+    area.removeFromRight (rightInset);
+    area.removeFromTop (20); //titolo
 
 
     auto bottomButtonsArea = area.removeFromBottom (30);
@@ -180,4 +182,14 @@ void BandComponent::resized()
     const int h = area.getHeight() / 2;
     attackKnob.setBounds  (area.removeFromTop (h));
     sustainKnob.setBounds (area);
+}
+
+void BandComponent::setSideInsets (int left, int right)
+{
+    if (left != leftInset || right != rightInset)
+    {
+        leftInset = left;
+        rightInset = right;
+        resized();
+    }
 }
