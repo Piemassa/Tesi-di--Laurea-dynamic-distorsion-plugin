@@ -7,6 +7,7 @@
 #include "BandComponent.h"
 #include "CrossOverKnob.h"
 #include "LabeledKnob.h"
+#include "SpectrumPanel.h"
 
 typedef AudioProcessorValueTreeState::SliderAttachment SliderAttachment;
 typedef AudioProcessorValueTreeState::ButtonAttachment ButtonAttachment;
@@ -27,6 +28,8 @@ private:
 
     Primo_distoAudioProcessor& audioProcessor;
     AudioProcessorValueTreeState& parameters;
+    
+    std::unique_ptr<SpectrumPanel> spectrumView;
     
     void updateModeButtons (float newValue);
     

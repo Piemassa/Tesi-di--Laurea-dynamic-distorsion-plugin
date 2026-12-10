@@ -125,14 +125,17 @@ BandComponent::BandComponent (juce::AudioProcessorValueTreeState& apvts, int ban
     driveON.setColour(juce::TextButton::ColourIds::buttonColourId, juce::Colours::dimgrey);
     driveON.setColour(juce::TextButton::ColourIds::textColourOnId, juce::Colours::black);
     driveON.setColour(juce::TextButton::ColourIds::textColourOffId, juce::Colours::black);
+
     
-    transientON.setButtonText("Transient BY");
+    transientON.setButtonText("Trans BY");
     transientON.setTooltip("transient circuit bypass");
     transientON.setClickingTogglesState(true);
     transientON.setColour(juce::TextButton::ColourIds::buttonOnColourId, juce::Colours::greenyellow);
     transientON.setColour(juce::TextButton::ColourIds::buttonColourId, juce::Colours::dimgrey);
     transientON.setColour(juce::TextButton::ColourIds::textColourOnId, juce::Colours::black);
     transientON.setColour(juce::TextButton::ColourIds::textColourOffId, juce::Colours::black);
+
+    
     
     //================
     

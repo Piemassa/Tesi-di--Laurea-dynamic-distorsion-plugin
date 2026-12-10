@@ -6,6 +6,9 @@
 Primo_distoAudioProcessorEditor::Primo_distoAudioProcessorEditor (Primo_distoAudioProcessor& p, AudioProcessorValueTreeState& vts)
     : AudioProcessorEditor (&p), audioProcessor (p), parameters(vts), meterIn(p.linkMeter(0)), meterOut(p.linkMeter(1))
 {
+    spectrumView = std::make_unique<SpectrumPanel>(audioProcessor.spectrum);
+    addAndMakeVisible(*spectrumView);
+    
     //module order button
     addAndMakeVisible(moduleOrder);
     moduleOrder.setTooltip("module order");
@@ -76,8 +79,8 @@ Primo_distoAudioProcessorEditor::Primo_distoAudioProcessorEditor (Primo_distoAud
     
     
     setResizable (true, true);
-    setResizeLimits (800, 500, 1600, 900);
-    setSize (1000, 600);
+    setResizeLimits (800, 650, 1600, 900);
+    setSize (1000, 720);
 };
 
 Primo_distoAudioProcessorEditor::~Primo_distoAudioProcessorEditor()
@@ -96,6 +99,14 @@ void Primo_distoAudioProcessorEditor::resized()
 {
     
     auto area = getLocalBounds().reduced (20);
+
+    // SPETTRO (in alto, a tutta larghezza)
+    if (spectrumView != nullptr)
+    {
+        const int specH = area.getHeight() / 2.7;
+        spectrumView->setBounds (area.removeFromTop (specH));
+        area.removeFromTop (8);
+    }
 
     const int knobH = juce::jlimit (80, 120, area.getHeight() / 4);
     const int colW  = juce::jlimit (60, 90, getWidth() / 14);

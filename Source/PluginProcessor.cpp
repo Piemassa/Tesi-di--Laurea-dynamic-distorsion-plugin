@@ -54,15 +54,9 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     highCrossoverLowPass.setType(juce::dsp::LinkwitzRileyFilterType::lowpass);
     highCrossoverHighPass.setType(juce::dsp::LinkwitzRileyFilterType::highpass);
     
-    //frequenza di crossover (da cambaire successivamente con dei parametri)
     //in questo momento vengono aggiornate dai parametri
-    
     updateCrossoverFreq();
-//    lowCrossoverLowPass.setCutoffFrequency(lowFreq.get());
-//    lowCrossoverHighPass.setCutoffFrequency(lowFreq.get());
-//    
-//    highCrossoverLowPass.setCutoffFrequency(highFreq.get());
-//    highCrossoverHighPass.setCutoffFrequency(highFreq.get());
+
     
     lowBuffer.setSize(spec.numChannels, osBlock);
     midBuffer.setSize(spec.numChannels, osBlock);
@@ -84,6 +78,8 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     transientShaper_low.prepareToPlay(osRate, osBlock);
     transientShaper_mid.prepareToPlay(osRate, osBlock);
     transientShaper_high.prepareToPlay(osRate, osBlock);
+    
+    spectrum.prepareToPlay(sampleRate);
 }
 
 void Primo_distoAudioProcessor::releaseResources()
@@ -269,6 +265,9 @@ void Primo_distoAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     // ==== --------------------- multibanda -------------- ==== //
     
     m_Oversampler.processSamplesDown (block);
+    
+    //spettro
+    spectrum.pushBlock(buffer);
     
     smoothOutput.applyGain(buffer, numSample);
     

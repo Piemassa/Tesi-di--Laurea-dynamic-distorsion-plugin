@@ -52,7 +52,8 @@ namespace Parameters
     static const float defaultFreqCrossLow    = 250.0f;
     static const float defaultFreqCrossMid    = 2500.0f;
     static const float crossMinRatio          = 1.5f;
-
+    static const float minDBVisualizer = -90.0f;
+    static const float maxDBVisualizer = 6.0f;
     //==============================================================================
     static AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     {

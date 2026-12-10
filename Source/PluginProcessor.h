@@ -6,6 +6,7 @@
 #include "TransientShaper.h"
 #include "MeteringProcess.h"
 #include "PluginParameters.h"
+#include "SpectrumAnalyzer.h"
 
 //==============================================================================
 class Primo_distoAudioProcessor  : public juce::AudioProcessor, public AudioProcessorValueTreeState::Listener
@@ -56,6 +57,8 @@ class Primo_distoAudioProcessor  : public juce::AudioProcessor, public AudioProc
     MeterPersonale::MeteringDsp& linkMeter(int meterNumber);
     
     AudioProcessorValueTreeState parameters;
+    
+    SpectrumAnalyzer spectrum;
     
 
 private:
