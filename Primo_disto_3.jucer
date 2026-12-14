@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="aSADgU" name="primo_disto_3" projectType="audioplug" jucerFormatVersion="1"
+              companyName="LIM" pluginFormats="buildAU,buildStandalone,buildVST3"
+              pluginChannelConfigs="{2,2}">
+  <MAINGROUP id="AECslA" name="primo_disto_3">
+    <GROUP id="{16CCDFEB-29F7-B0D9-E100-A538D1AA7CCA}" name="Source">
+      <FILE id="MH6WDw" name="PluginParameters.h" compile="0" resource="0"
+            file="Source/PluginParameters.h"/>
+      <FILE id="wA5W24" name="ExtraDef.h" compile="0" resource="0" file="Source/ExtraDef.h"/>
+      <GROUP id="{644F62BD-3440-AE3B-32FC-7EB8CCFFD93F}" name="GUI">
+        <GROUP id="{D8836C47-79C1-226F-E916-4A112511A656}" name="SpectrumVisulizer">
+          <FILE id="pZpUdB" name="CrossoverHandles.cpp" compile="1" resource="0"
+                file="Source/CrossoverHandles.cpp"/>
+          <FILE id="se6Ysh" name="CrossoverHandles.h" compile="0" resource="0"
+                file="Source/CrossoverHandles.h"/>
+          <FILE id="qLxlDF" name="SpectrumGrid.h" compile="0" resource="0" file="Source/SpectrumGrid.h"/>
+          <FILE id="gMjpB4" name="SpectrumPanel.h" compile="0" resource="0" file="Source/SpectrumPanel.h"/>
+          <FILE id="XXcyke" name="SpectrumView.cpp" compile="1" resource="0"
+                file="Source/SpectrumView.cpp"/>
+          <FILE id="RmA0Wx" name="SpectrumView.h" compile="0" resource="0" file="Source/SpectrumView.h"/>
+        </GROUP>
+        <FILE id="CSgdHl" name="UIutilities.h" compile="0" resource="0" file="Source/UIutilities.h"/>
+        <GROUP id="{E7224193-6FCF-1BBB-02D3-C1FA91826AD9}" name="Knob">
+          <FILE id="paTkkj" name="LabeledKnob.h" compile="0" resource="0" file="Source/LabeledKnob.h"/>
+          <FILE id="ybFJqd" name="CrossOverKnob.h" compile="0" resource="0" file="Source/CrossOverKnob.h"/>
+        </GROUP>
+        <GROUP id="{0A82FD77-30CF-E115-6A35-3CD056D5C13F}" name="LOOK AND FEEL">
+          <FILE id="HwNn2q" name="LookAndFeelKnob.h" compile="0" resource="0"
+                file="Source/LookAndFeelKnob.h"/>
+        </GROUP>
+        <GROUP id="{8F380AD5-D974-7ADD-73DF-A52776401B15}" name="BandComponent">
+          <FILE id="bTIRva" name="BandComponent.cpp" compile="1" resource="0"
+                file="Source/BandComponent.cpp"/>
+          <FILE id="D9ccRZ" name="BandComponent.h" compile="0" resource="0" file="Source/BandComponent.h"/>
+        </GROUP>
+        <GROUP id="{DA9DDF24-835F-FC06-F34A-601D23EA71AD}" name="VerticalMeter">
+          <GROUP id="{D103C3BB-C35A-66C4-4FCA-D1F1F9A34847}" name="Vertical_Meter_Component">
+            <FILE id="L6XjTp" name="PeakMeter.cpp" compile="1" resource="0" file="Source/PeakMeter.cpp"/>
+            <FILE id="jjammb" name="PeakMeter.h" compile="0" resource="0" file="Source/PeakMeter.h"/>
+            <FILE id="abIuqt" name="RmsMeter.cpp" compile="1" resource="0" file="Source/RmsMeter.cpp"/>
+            <FILE id="qQ05GN" name="RmsMeter.h" compile="0" resource="0" file="Source/RmsMeter.h"/>
+          </GROUP>
+          <FILE id="j88tzj" name="VerticalMeter.cpp" compile="1" resource="0"
+                file="Source/VerticalMeter.cpp"/>
+          <FILE id="Jf6oqW" name="VerticalMeter.h" compile="0" resource="0" file="Source/VerticalMeter.h"/>
+        </GROUP>
+        <FILE id="s3HivO" name="PluginEditor.cpp" compile="1" resource="0"
+              file="Source/PluginEditor.cpp"/>
+        <FILE id="hblOpm" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      </GROUP>
+      <GROUP id="{10326D56-E3E7-652D-C025-404450A75ABA}" name="DSP">
+        <GROUP id="{CE339EA1-5606-B16D-EA9E-9AAF60FD91AD}" name="Spectrum">
+          <FILE id="U393GY" name="SpectrumAnalyzer.cpp" compile="1" resource="0"
+                file="Source/SpectrumAnalyzer.cpp"/>
+          <FILE id="rNjvB8" name="SpectrumAnalyzer.h" compile="0" resource="0"
+                file="Source/SpectrumAnalyzer.h"/>
+        </GROUP>
+        <GROUP id="{5D20FF83-1C71-21FC-E339-EAD829E73597}" name="METER">
+          <FILE id="wbZRfg" name="MeteringProcess.cpp" compile="1" resource="0"
+                file="Source/MeteringProcess.cpp"/>
+          <FILE id="pKBYmC" name="MeteringProcess.h" compile="0" resource="0"
+                file="Source/MeteringProcess.h"/>
+        </GROUP>
+        <GROUP id="{67D353C4-9B09-EA27-C5D9-4294EE5F43DB}" name="DISTORSORI">
+          <FILE id="jNGsJ4" name="Distorsori.cpp" compile="1" resource="0" file="Source/Distorsori.cpp"/>
+          <FILE id="WnM0vs" name="Distorsori.h" compile="0" resource="0" file="Source/Distorsori.h"/>
+        </GROUP>
+        <GROUP id="{A021626E-38CF-07F4-3653-D4668C602CFF}" name="ENVELOPE">
+          <FILE id="PXVuO9" name="EnvelopeFollower.cpp" compile="1" resource="0"
+                file="Source/EnvelopeFollower.cpp"/>
+          <FILE id="Rwidns" name="EnvelopeFollower.h" compile="0" resource="0"
+                file="Source/EnvelopeFollower.h"/>
+        </GROUP>
+        <GROUP id="{E02A3900-EFBB-D2A3-610C-A411F606E940}" name="TRANSIENT SHAPER">
+          <FILE id="ooYI4A" name="TransientShaper.cpp" compile="1" resource="0"
+                file="Source/TransientShaper.cpp"/>
+          <FILE id="pFoU69" name="TransientShaper.h" compile="0" resource="0"
+                file="Source/TransientShaper.h"/>
+        </GROUP>
+        <FILE id="m7KIRO" name="PluginProcessor.cpp" compile="1" resource="0"
+              file="Source/PluginProcessor.cpp" xcodeResource="0"/>
+        <FILE id="mlfHxC" name="PluginProcessor.h" compile="0" resource="0"
+              file="Source/PluginProcessor.h"/>
+      </GROUP>
+    </GROUP>
+  </MAINGROUP>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"/>
+  <EXPORTFORMATS>
+    <XCODE_MAC targetFolder="Builds/MacOSX">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="Primo_disto" macOSDeploymentTarget="14.0"
+                       osxCompatibility="14.0 SDK"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="Primo_disto" macOSDeploymentTarget="14.0"
+                       osxCompatibility="14.0 SDK"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_dsp" path="../../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="../../JUCE/modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+  </EXPORTFORMATS>
+</JUCERPROJECT>

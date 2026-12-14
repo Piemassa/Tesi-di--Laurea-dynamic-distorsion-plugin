@@ -89,7 +89,7 @@ namespace Parameters
         
         NormalisableRange<float> lowCrossRange (20.0f, 10000.0f, 0.1f);
         lowCrossRange.setSkewForCentre(250.0f);
-        NormalisableRange<float> midCrossRange (200.0f, 20000.0f, 0.1f);
+        NormalisableRange<float> midCrossRange (100.0f, 20000.0f, 0.1f);
         midCrossRange.setSkewForCentre(2500.0f);
         
         params.push_back (std::make_unique<AudioParameterFloat> (ParameterID (nameFreqCrossLow, 1), "FreqCrossLow", lowCrossRange, defaultFreqCrossLow));

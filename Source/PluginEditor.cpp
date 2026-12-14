@@ -6,7 +6,7 @@
 Primo_distoAudioProcessorEditor::Primo_distoAudioProcessorEditor (Primo_distoAudioProcessor& p, AudioProcessorValueTreeState& vts)
     : AudioProcessorEditor (&p), audioProcessor (p), parameters(vts), meterIn(p.linkMeter(0)), meterOut(p.linkMeter(1))
 {
-    spectrumView = std::make_unique<SpectrumPanel>(audioProcessor.spectrum);
+    spectrumView = std::make_unique<SpectrumPanel>(audioProcessor.spectrum, parameters);
     addAndMakeVisible(*spectrumView);
     
     //module order button
@@ -70,12 +70,12 @@ Primo_distoAudioProcessorEditor::Primo_distoAudioProcessorEditor (Primo_distoAud
     addAndMakeVisible(*inputGainKnob);
     addAndMakeVisible(*outputGainKnob);
     //CROSSOVER KNOB
-    crossLowKnob = std::make_unique<CrossoverKnob> (parameters, Parameters::nameFreqCrossLow, "Low / Mid");
-    crossMidKnob = std::make_unique<CrossoverKnob> (parameters, Parameters::nameFreqCrossMid, "Mid / High");
-    addAndMakeVisible (*crossLowKnob);
-    addAndMakeVisible (*crossMidKnob);
-    crossLowKnob->getSlider().onValueChange = [this] {  enforceCrossoverOrder(true);  };
-    crossMidKnob->getSlider().onValueChange = [this] {  enforceCrossoverOrder(false);  };
+//    crossLowKnob = std::make_unique<CrossoverKnob> (parameters, Parameters::nameFreqCrossLow, "Low / Mid");
+//    crossMidKnob = std::make_unique<CrossoverKnob> (parameters, Parameters::nameFreqCrossMid, "Mid / High");
+//    addAndMakeVisible (*crossLowKnob);
+//    addAndMakeVisible (*crossMidKnob);
+//    crossLowKnob->getSlider().onValueChange = [this] {  enforceCrossoverOrder(true);  };
+//    crossMidKnob->getSlider().onValueChange = [this] {  enforceCrossoverOrder(false);  };
     
     
     setResizable (true, true);
@@ -137,25 +137,30 @@ void Primo_distoAudioProcessorEditor::resized()
     for (auto& button : driveButton)
     button.setBounds (bottom.removeFromLeft (60).reduced (2, 5));
     
-    // BANDE
-    const int cw = juce::jlimit (70, 100, getWidth() / 12);          // larghezza bolla
-    const int ch = juce::jlimit (100, 130, area.getHeight() / 3);    // altezza bolla
-    const int inset = cw / 2;
-
-    auto bandsArea = area;
-    const int bandWidth = bandsArea.getWidth() / 3;
-
-    bandLow->setBounds  (bandsArea.removeFromLeft (bandWidth));
-    bandMid->setBounds  (bandsArea.removeFromLeft (bandWidth));
-    bandHigh->setBounds (bandsArea);
-
-    bandLow->setSideInsets  (0, inset);
-    bandMid->setSideInsets  (inset, inset);
-    bandHigh->setSideInsets (inset, 0);
-
-    const int cy = area.getCentreY();
-    crossLowKnob->setBounds (juce::Rectangle<int> (cw, ch).withCentre ({ bandMid->getX(),  cy }));
-    crossMidKnob->setBounds (juce::Rectangle<int> (cw, ch).withCentre ({ bandHigh->getX(), cy }));
+    //BANDE SENZA KNOB
+    const int bandWidth = area.getWidth() / 3;
+    bandLow->setBounds  (area.removeFromLeft (bandWidth));
+    bandMid->setBounds  (area.removeFromLeft (bandWidth));
+    bandHigh->setBounds (area);
+//    // BANDE
+//    const int cw = juce::jlimit (70, 100, getWidth() / 12);          // larghezza bolla
+//    const int ch = juce::jlimit (100, 130, area.getHeight() / 3);    // altezza bolla
+//    const int inset = cw / 2;
+//
+//    auto bandsArea = area;
+//    const int bandWidth = bandsArea.getWidth() / 3;
+//
+//    bandLow->setBounds  (bandsArea.removeFromLeft (bandWidth));
+//    bandMid->setBounds  (bandsArea.removeFromLeft (bandWidth));
+//    bandHigh->setBounds (bandsArea);
+//
+//    bandLow->setSideInsets  (0, inset);
+//    bandMid->setSideInsets  (inset, inset);
+//    bandHigh->setSideInsets (inset, 0);
+//
+//    const int cy = area.getCentreY();
+//    crossLowKnob->setBounds (juce::Rectangle<int> (cw, ch).withCentre ({ bandMid->getX(),  cy }));
+//    crossMidKnob->setBounds (juce::Rectangle<int> (cw, ch).withCentre ({ bandHigh->getX(), cy }));
     
     
     
@@ -172,42 +177,42 @@ void Primo_distoAudioProcessorEditor::updateModeButtons (float newValue)
     }
 }
 
-void Primo_distoAudioProcessorEditor::enforceCrossoverOrder (bool lowMoved)
-{
-    if (isEnforcingCrossover)
-        return;
-
-    const juce::ScopedValueSetter<bool> guard (isEnforcingCrossover, true);
-
-    auto* pLow = parameters.getParameter (Parameters::nameFreqCrossLow);
-    auto* pMid = parameters.getParameter (Parameters::nameFreqCrossMid);
-    if (pLow == nullptr || pMid == nullptr)
-        return;
-
-    const float ratio = Parameters::crossMinRatio;
-
-    if (lowMoved)
-    {
-        const float low = (float) crossLowKnob->getSlider().getValue();
-        const float mid = pMid->convertFrom0to1 (pMid->getValue());
-
-        if (mid < low * ratio)
-        {
-            pMid->beginChangeGesture();
-            pMid->setValueNotifyingHost (pMid->convertTo0to1 (low * ratio));
-            pMid->endChangeGesture();
-        }
-    }
-    else
-    {
-        const float mid = (float) crossMidKnob->getSlider().getValue();
-        const float low = pLow->convertFrom0to1 (pLow->getValue());
-
-        if (low > mid / ratio)
-        {
-            pLow->beginChangeGesture();
-            pLow->setValueNotifyingHost (pLow->convertTo0to1 (mid / ratio));
-            pLow->endChangeGesture();
-        }
-    }
-}
+//void Primo_distoAudioProcessorEditor::enforceCrossoverOrder (bool lowMoved)
+//{
+//    if (isEnforcingCrossover)
+//        return;
+//
+//    const juce::ScopedValueSetter<bool> guard (isEnforcingCrossover, true);
+//
+//    auto* pLow = parameters.getParameter (Parameters::nameFreqCrossLow);
+//    auto* pMid = parameters.getParameter (Parameters::nameFreqCrossMid);
+//    if (pLow == nullptr || pMid == nullptr)
+//        return;
+//
+//    const float ratio = Parameters::crossMinRatio;
+//
+//    if (lowMoved)
+//    {
+//        const float low = (float) crossLowKnob->getSlider().getValue();
+//        const float mid = pMid->convertFrom0to1 (pMid->getValue());
+//
+//        if (mid < low * ratio)
+//        {
+//            pMid->beginChangeGesture();
+//            pMid->setValueNotifyingHost (pMid->convertTo0to1 (low * ratio));
+//            pMid->endChangeGesture();
+//        }
+//    }
+//    else
+//    {
+//        const float mid = (float) crossMidKnob->getSlider().getValue();
+//        const float low = pLow->convertFrom0to1 (pLow->getValue());
+//
+//        if (low > mid / ratio)
+//        {
+//            pLow->beginChangeGesture();
+//            pLow->setValueNotifyingHost (pLow->convertTo0to1 (mid / ratio));
+//            pLow->endChangeGesture();
+//        }
+//    }
+//}

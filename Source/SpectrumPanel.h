@@ -2,16 +2,19 @@
 #include <JuceHeader.h>
 #include "SpectrumGrid.h"
 #include "SpectrumView.h"
+#include "CrossoverHandles.h"
 
 class SpectrumPanel : public juce::Component
 {
 public:
-    explicit SpectrumPanel (SpectrumAnalyzer& a)
+    explicit SpectrumPanel (SpectrumAnalyzer& a, juce::AudioProcessorValueTreeState& apvts)
         : grid (a.getSampleRate()),
-          view (a, juce::Colours::yellowgreen.darker (0.6f))
+          view (a, juce::Colours::yellowgreen.darker (0.6f)),
+          handles (a, apvts)
     {
-        addAndMakeVisible (grid);    // prima = sotto
-        addAndMakeVisible (view);    // dopo = sopra
+        addAndMakeVisible (grid);
+        addAndMakeVisible (view);
+        addAndMakeVisible (handles);     // per ultimo così rimane sopra tutto quanto
     }
 
     void paint (juce::Graphics& g) override
@@ -31,9 +34,11 @@ public:
         auto r = getLocalBounds().reduced (2);
         grid.setBounds (r);
         view.setBounds (r);
+        handles.setBounds (r);           // stessi bounds, così le mappature coincidono
     }
 
 private:
     SpectrumGrid grid;
     SpectrumView view;
+    CrossoverHandles handles;
 };
