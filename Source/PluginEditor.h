@@ -37,7 +37,7 @@ private:
     
     std::unique_ptr<BandComponent> bandLow, bandMid, bandHigh;
 
-    juce::TextButton driveButton[5];
+    juce::ComboBox driveMode;
     juce::ComboBox moduleOrder;
     
     std::unique_ptr<LabeledKnob> inputGainKnob, outputGainKnob;
@@ -51,7 +51,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> moduleOrderAttachment;
     
     
-    std::unique_ptr<juce::ParameterAttachment> modeAttachment; //attachment per la selezione della modalità di distorsione
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> driveModeAttachment; //attachment per la selezione della modalità di distorsione
     
 
     
