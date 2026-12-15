@@ -17,9 +17,7 @@ PeakMeter::~PeakMeter()
 void PeakMeter::paint (juce::Graphics& g)
 {
 
-//    g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
-//    g.fillAll(Colours::yellow);
-//    
+  
     const auto bounds = getLocalBounds().toFloat();
     ColourGradient gradient(
         Colours::green.withAlpha(0.5f).withBrightness(0.7),
@@ -36,32 +34,16 @@ void PeakMeter::paint (juce::Graphics& g)
     float W = getWidth();
     float H = getHeight();
     
-//    if (probedSignal !=  nullptr)
-//    {
-//        float peak = probedSignal->get() * alpha; // in questo punto mi prendo il valore in db del picco da MeteringPocess e lo rettifico per alpha
-//        
-//        auto barHeight = jmap(peak, DB_FLOOR, DB_LIMIT, 0.0f, H );
-//        barHeight = jlimit(0.0f, H , barHeight);
-//        
-//        DBG(barHeight);
-////        auto color = peak >= 0.0f ? Colours::red : Colours::green;
-////        g.setColour(color);
-//        g.setGradientFill(gradient);
-//        Rectangle<float> boundsPerMe(1.0f, 1.0f, W, H);
-//        g.fillRoundedRectangle(boundsPerMe.removeFromBottom(barHeight), 4.0f);
-//
-//    }
+
     if (probedSignal !=  nullptr)
     {
         float peak = probedSignal->get() * alpha; // in questo punto mi prendo il valore in db del picco da MeteringPocess e lo rettifico per alpha
         
-//        auto barHeight = jmap(peak, DB_FLOOR, DB_LIMIT, 0.0f, H );
-//        barHeight = jlimit(0.0f, H , barHeight);
         
         
         peak = jlimit(DB_FLOOR, DB_LIMIT, peak);
         auto Temp= (peak - DB_FLOOR) / (DB_LIMIT - DB_FLOOR);
-//        Temp = jlimit(DB_FLOOR, DB_LIMIT , Temp);
+
         float Temp2 = pow(Temp, 2.5f);
         float barHeight = H * Temp2;
         

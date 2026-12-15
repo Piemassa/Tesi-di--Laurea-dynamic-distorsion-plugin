@@ -43,7 +43,7 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     spec.maximumBlockSize = (juce::uint32) osBlock;
     spec.numChannels      = 2;
     
-    //inizializzazione filtri
+    //inizializzazione filtri oversample
     lowCrossoverLowPass.prepare(spec);
     lowCrossoverHighPass.prepare(spec);
     highCrossoverLowPass.prepare(spec);
@@ -62,12 +62,16 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     midBuffer.setSize(spec.numChannels, osBlock);
     highBuffer.setSize(spec.numChannels, osBlock);
     
-    meterInput.prepareToPlay(sampleRate);
+    //meter
+    meterInput.prepareToPlay  (sampleRate);
+    meterOutput.prepareToPlay (sampleRate);
     
+    //oversample
     m_Oversampler.reset();
     m_Oversampler.initProcessing(samplesPerBlock);
     setLatencySamples ((int) std::ceil (m_Oversampler.getLatencyInSamples()));
     
+    //gain knob
     smoothInput.reset(sampleRate, 0.025f);
     smoothOutput.reset(sampleRate, 0.025f);
     smoothOutput.setCurrentAndTargetValue(1.0f);
@@ -75,6 +79,7 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     
     synchAllParameters();
     
+    //transient
     transientShaper_low.prepareToPlay(osRate, osBlock);
     transientShaper_mid.prepareToPlay(osRate, osBlock);
     transientShaper_high.prepareToPlay(osRate, osBlock);
@@ -94,10 +99,15 @@ void Primo_distoAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     auto outCh = getTotalNumOutputChannels();
     auto numSample = buffer.getNumSamples();
     
+    //safe mono-in
+    if (getTotalNumInputChannels() == 1 && buffer.getNumChannels() > 1)
+        buffer.copyFrom (1, 0, buffer, 0, 0, buffer.getNumSamples());
+    
+    //gain in knob
     smoothInput.applyGain(buffer, numSample);
     
     //meterINPUT
-    meterInput.processBlock(buffer, numSample, inCh, outCh);
+    meterInput.processBlock(buffer);
     
     //sampleUp
     auto block =  juce::dsp::AudioBlock<float>(buffer);
@@ -269,10 +279,11 @@ void Primo_distoAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     //spettro
     spectrum.pushBlock(buffer);
     
+    //gain out knob
     smoothOutput.applyGain(buffer, numSample);
     
     //meterOut
-    meterOutput.processBlock(buffer, numSample, inCh, outCh);
+    meterOutput.processBlock(buffer);
     
 }
 

@@ -78,18 +78,22 @@ void Primo_distoAudioProcessorEditor::resized()
 
     const int knobH = juce::jlimit (80, 120, area.getHeight() / 4);
     const int colW  = juce::jlimit (60, 90, getWidth() / 14);
+    const int meterW = colW - 20;                       // larghezza comune di meter e knob
 
     auto leftCol  = area.removeFromLeft  (colW);
     auto rightCol = area.removeFromRight (colW);
 
     // KNOB VOLUME (sotto i meter)
+    auto leftKnobArea  = leftCol.removeFromBottom  (knobH);
+    auto rightKnobArea = rightCol.removeFromBottom (knobH);
+
     if (inputGainKnob != nullptr)
-        inputGainKnob->setBounds (leftCol.removeFromBottom (knobH));
+        inputGainKnob->setBounds (leftKnobArea.withSizeKeepingCentre (colW, knobH));
 
     if (outputGainKnob != nullptr)
-        outputGainKnob->setBounds (rightCol.removeFromBottom (knobH));
+        outputGainKnob->setBounds (rightKnobArea.withSizeKeepingCentre (colW, knobH));
 
-    // METER
+    // METER (stesso centro orizzontale dei knob)
     meterIn.Component::setBounds  (leftCol.withTrimmedBottom (6));
     meterOut.Component::setBounds (rightCol.withTrimmedBottom (6));
 

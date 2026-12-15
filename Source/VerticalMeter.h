@@ -1,45 +1,34 @@
-
 #pragma once
-
 #include <JuceHeader.h>
+#include <array>
 #include "MeteringProcess.h"
-#include "PeakMeter.h"
-#include "ExtraDef.h"
 
-//CONTENUTO DI EXTRADEF PER QUESTA CLASSE
-//#define RT 0.6f
-//#define DB_FLOOR -70.0f
-//#define DB_LIMIT 6.0f
-//#define FPS 30
-//#define DB_VALUES_MARK
-
-//==============================================================================
-
-class VerticalMeter  : public juce::Component, public Timer
+class VerticalMeter : public juce::Component, private juce::Timer
 {
 public:
-    VerticalMeter(MeterPersonale::MeteringDsp& linkRef);
+    explicit VerticalMeter (MeterPersonale::MeteringDsp& s);
     ~VerticalMeter() override;
 
     void paint (juce::Graphics&) override;
-    void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;     // click = reset di hold e clip
 
-    void timerCallback() override;
-    
-
-    
 private:
-    
-    PeakMeter leftPeak,rightPeak;
+    void timerCallback() override;
+    float dbToY (float db, juce::Rectangle<float> r) const;
 
-    
-    
+    static constexpr float minDb = -60.0f, maxDb = 6.0f;
+    static constexpr int   fps = 30;
+    static constexpr int   holdFrames = 45;                // 1.5 s
+
+    struct Channel
+    {
+        float rmsDb = minDb, peakDb = minDb, holdDb = minDb;
+        int holdLeft = 0;
+    };
+
+    MeterPersonale::MeteringDsp& source;
+    std::array<Channel, 2> ch;
+    bool clipped = false;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VerticalMeter)
 };
-
-
-
-
-//ATTENTION when setting bounds for this type of object set your personal width
-//then add 20 extra and then 1 extra for a perfect fitting of all meters and lebels
-

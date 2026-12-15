@@ -10,29 +10,25 @@ public:
     
     MeteringDsp();
     ~MeteringDsp();
-    
-    void prepareToPlay(double sampleRate);
-    
-    void processBlock(AudioBuffer<float>& buffer, const int numSamples, const int inCh, const int outCh );
-    
-    float getRmsLevelSmooth(const int channel) const; // sistemare
-    
-    Atomic<float>& getPeakVariable(const int channel);
-    
-    void setPeakLevel(const float value, const int channel);
-    
+
+    void prepareToPlay (double newSampleRate);
+
+    // AUDIO solo lettura del buffer
+    void processBlock (const juce::AudioBuffer<float>& buffer);
+
+    // GUI (valori lineari)
+    float getRms (int channel) const;
+    float fetchPeak (int channel);
     
     
 private:
     
-    void smoothValueRamp(float value, LinearSmoothedValue<float>&);
-    
-    void setStartingValues();
-    
-    LinearSmoothedValue<float> rmsLevelLeft, rmsLevelRight;
-    Atomic<float> peakLeft, peakRight;
-    
-    
+    static constexpr float rmsWindowSeconds = 0.3f;
+
+    std::array<std::atomic<float>, 2>    peak, rms;
+    std::array<float, 2>                 meanSquare { 0.0f, 0.0f };
+    double sampleRate = 44100.0;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MeteringDsp)
 };
 
