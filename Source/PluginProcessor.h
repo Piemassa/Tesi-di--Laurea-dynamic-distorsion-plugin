@@ -67,11 +67,6 @@ private:
     
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothInput, smoothOutput;
     
-    //vettore moduli
-    std::vector<AudioModuleType> moduleChain {
-        AudioModuleType::TransientShaperModule, AudioModuleType::DistorsionModule
-    };
-    
     Distorsion_P distorsione_low, distorsione_mid, distorsione_high;
     
     Transient_Shaper transientShaper_low, transientShaper_mid, transientShaper_high;
@@ -99,6 +94,8 @@ private:
     
     void synchAllParameters();
     
+    //ordine modulo
+    juce::Atomic<size_t> moduleOrder;
     void updateModuleOrder(int orderChoice);
     
     MeterPersonale::MeteringDsp meterInput;
@@ -107,6 +104,12 @@ private:
     bool driveCircuitState_low, transientCircuitState_low;
     bool driveCircuitState_mid, transientCircuitState_mid;
     bool driveCircuitState_high, transientCircuitState_high;
+    
+    void processBand(juce::AudioBuffer<float>& band, int numSamples, Transient_Shaper& tranShape, Distorsion_P& distoP, int numCh, bool transientOn, bool distoON, juce::Atomic<size_t>& moduleOrder);
+    
+    void splitBand(const int numSampleUp, juce::dsp::AudioBlock<float>& upBlock,const int numCh);
+    
+    void sumBand(const int numSampleUp, juce::dsp::AudioBlock<float>& upBlock, const int numCh);
     
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Primo_distoAudioProcessor)

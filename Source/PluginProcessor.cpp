@@ -54,9 +54,8 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     highCrossoverLowPass.setType(juce::dsp::LinkwitzRileyFilterType::lowpass);
     highCrossoverHighPass.setType(juce::dsp::LinkwitzRileyFilterType::highpass);
     
-    //in questo momento vengono aggiornate dai parametri
+    //in questo momento le frequenze vengono aggiornate dai parametri
     updateCrossoverFreq();
-
     
     lowBuffer.setSize(spec.numChannels, osBlock);
     midBuffer.setSize(spec.numChannels, osBlock);
@@ -77,12 +76,12 @@ void Primo_distoAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     smoothOutput.setCurrentAndTargetValue(1.0f);
     smoothInput.setCurrentAndTargetValue(1.0f);
     
-    synchAllParameters();
-    
     //transient
     transientShaper_low.prepareToPlay(osRate, osBlock);
     transientShaper_mid.prepareToPlay(osRate, osBlock);
     transientShaper_high.prepareToPlay(osRate, osBlock);
+    
+    synchAllParameters();
     
     spectrum.prepareToPlay(sampleRate);
 }
@@ -95,8 +94,7 @@ void Primo_distoAudioProcessor::releaseResources()
 void Primo_distoAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
-    auto inCh  = getTotalNumInputChannels();
-    auto outCh = getTotalNumOutputChannels();
+    auto numCh  = buffer.getNumChannels();
     auto numSample = buffer.getNumSamples();
     
     //safe mono-in
@@ -114,166 +112,22 @@ void Primo_distoAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     auto upBlock = m_Oversampler.processSamplesUp(block);
     const int numSampleUp = (int) upBlock.getNumSamples();
     
-    
-    
-    // ==== --------------------- multibanda -------------- ==== //
-    
+    //aggiorno i valori dei filtri
     updateCrossoverFreq();
     
-    for(int ch = 0; ch < inCh; ++ch)
-    {
-        lowBuffer.copyFrom(ch, 0, upBlock.getChannelPointer((size_t) ch), numSampleUp);
-        midBuffer.copyFrom(ch, 0, upBlock.getChannelPointer((size_t) ch), numSampleUp);
-    }
-    
-    juce::dsp::AudioBlock<float> lowBlock (lowBuffer);
-    juce::dsp::AudioBlock<float> midBlock (midBuffer);
-    
-    lowCrossoverLowPass.process (juce::dsp::ProcessContextReplacing<float>(lowBlock));
-    lowCrossoverHighPass.process (juce::dsp::ProcessContextReplacing<float>(midBlock));
-    
-    //secondo split
-    
-    for (int ch = 0; ch < inCh; ++ch)
-    {
-        highBuffer.copyFrom( ch, 0, midBuffer, ch, 0, numSampleUp);
-    }
-    
-    juce::dsp::AudioBlock<float> highBlock (highBuffer);
-    
-    highCrossoverLowPass.process (juce::dsp::ProcessContextReplacing<float>(midBlock));
-    highCrossoverHighPass.process (juce::dsp::ProcessContextReplacing<float>(highBlock));
-    
-    auto leftChannel_low = lowBuffer.getWritePointer(0);
-    auto rightChannel_low = lowBuffer.getWritePointer(1);
-    
-    auto leftChannel_mid= midBuffer.getWritePointer(0);
-    auto rightChannel_mid = midBuffer.getWritePointer(1);
-    
-    auto leftChannel_high = highBuffer.getWritePointer(0);
-    auto rightChannel_high = highBuffer.getWritePointer(1);
-    
-    // ==== --------------------- multibanda -------------- ==== //
+    //divide il segnae in 3 bande
+    splitBand(numSampleUp, upBlock, numCh);
     
     
+    //processi sulle singole bande
+    processBand(lowBuffer, numSampleUp, transientShaper_low, distorsione_low, numCh, transientCircuitState_low, driveCircuitState_low, moduleOrder); //banda bassa
+    processBand(midBuffer, numSampleUp, transientShaper_mid, distorsione_mid, numCh, transientCircuitState_mid, driveCircuitState_mid, moduleOrder); //banda media
+    processBand(highBuffer, numSampleUp, transientShaper_high, distorsione_high, numCh, transientCircuitState_high, driveCircuitState_high, moduleOrder); //banda alta
 
-    //NUOVO PEZZO DI PLUGIN
+    //risommo il segnale delle 3 bande
+    sumBand(numSampleUp, upBlock, numCh);
     
-    for(int smp = 0; smp < numSampleUp; ++smp)
-    {
-        float leftSampCompLow   = std::abs(lowBuffer.getSample  (0, smp));
-        float rightSampCompLow  = std::abs(lowBuffer.getSample  (1, smp));
-        float leftSampCompMid   = std::abs(midBuffer.getSample  (0, smp));
-        float rightSampCompMid  = std::abs(midBuffer.getSample  (1, smp));
-        float leftSampCompHigh  = std::abs(highBuffer.getSample (0, smp));
-        float rightSampCompHigh = std::abs(highBuffer.getSample (1, smp));
-        
-        float input_shaper  = std::max(leftSampCompLow,rightSampCompLow);
-        transientShaper_low.processBlock(input_shaper);
-        input_shaper        = std::max(leftSampCompMid,rightSampCompMid);
-        transientShaper_mid.processBlock(input_shaper);
-        input_shaper        = std::max(leftSampCompHigh,rightSampCompHigh);
-        transientShaper_high.processBlock(input_shaper);
-        
-        //quando entro nella scelta dei moduli ho già calculato gli inviluppi del transient shaper
-        for(AudioModuleType module : moduleChain)
-        {
-            switch (module)
-            {
-                case AudioModuleType::TransientShaperModule:
-                    
-                    //LOW TRANSIENT
-                    if(transientCircuitState_low == 1)
-                    {
-                        
-                        //userò un metodo di transient shaper per farmi tornare il valore di gain da applicare al sample
-                        float gainMod = transientShaper_low.getGainValue();
-                        
-                        //applico il valore di gain al sample
-                        leftChannel_low[smp] *= gainMod;
-                        rightChannel_low[smp] *= gainMod;
-
-                    }
-                    
-                    //MID TRANSIENT
-                    if(transientCircuitState_mid == 1)
-                    {
-                        
-                        //userò un metodo di transient shaper per farmi tornare il valore di gain da applicare al sample
-                        float gainMod = transientShaper_mid.getGainValue();
-                        
-                        //applico il valore di gain al sample
-                        leftChannel_mid[smp] *= gainMod;
-                        rightChannel_mid[smp] *= gainMod;
-                            
-                    }
-                    
-                    //HIGH TRANSIENT
-                    if(transientCircuitState_high == 1)
-                    {
-
-                        //userò un metodo di transient shaper per farmi tornare il valore di gain da applicare al sample
-                        float gainMod = transientShaper_high.getGainValue();
-                            
-                        //applico il valore di gain al sample
-                        leftChannel_high[smp] *= gainMod;
-                        rightChannel_high[smp] *= gainMod;
-                            
-                    }
-                    
-                    break;
-                    
-                case AudioModuleType::DistorsionModule:
-                    
-                    //LOW DISTORSION
-                    if(driveCircuitState_low == 1)
-                    {
-                        distorsione_low.processBlock(leftChannel_low[smp]);
-                        distorsione_low.processBlock(rightChannel_low[smp]);
-                    }
-                    
-                    //MID DISTORSION
-                    if(driveCircuitState_mid == 1)
-                    {
-                        distorsione_mid.processBlock(leftChannel_mid[smp]);
-                        distorsione_mid.processBlock(rightChannel_mid[smp]);
-                    }
-                    
-                    //HIGH DISTORSION
-                    if(driveCircuitState_high == 1)
-                    {
-                        distorsione_high.processBlock(leftChannel_high[smp]);
-                        distorsione_high.processBlock(rightChannel_high[smp]);
-                    }
-                    
-                default:
-                    break;
-            }
-        }
-        
-    }
-    
-    
-
-    
-    // ==== --------------------- multibanda -------------- ==== //
-    
-    upBlock.clear(); // Pulisce il buffer di output
-    for (size_t ch = 0; ch < (size_t)inCh; ++ch)
-    {
-        auto* dest = upBlock.getChannelPointer (ch);
-        const auto* srcL = lowBuffer.getReadPointer (static_cast<int>(ch));
-        const auto* srcM = midBuffer.getReadPointer (static_cast<int>(ch));
-        const auto* srcH = highBuffer.getReadPointer (static_cast<int>(ch));
-        
-        for (int smp = 0; smp < numSampleUp; ++smp)
-        {
-            dest[smp] = srcL[smp] + srcM[smp] + srcH[smp];
-        }
-    }
-    
-    // ==== --------------------- multibanda -------------- ==== //
-    
+    //downsample
     m_Oversampler.processSamplesDown (block);
     
     //spettro
@@ -285,6 +139,103 @@ void Primo_distoAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     //meterOut
     meterOutput.processBlock(buffer);
     
+}
+
+void Primo_distoAudioProcessor::splitBand(const int numSampleUp, juce::dsp::AudioBlock<float>& upBlock,const int numCh)
+{
+        for(int ch = 0; ch < numCh; ++ch)
+        {
+            lowBuffer.copyFrom(ch, 0, upBlock.getChannelPointer((size_t) ch), numSampleUp);
+            midBuffer.copyFrom(ch, 0, upBlock.getChannelPointer((size_t) ch), numSampleUp);
+        }
+    
+        juce::dsp::AudioBlock<float> lowBlock (lowBuffer);
+        juce::dsp::AudioBlock<float> midBlock (midBuffer);
+    
+        lowCrossoverLowPass.process (juce::dsp::ProcessContextReplacing<float>(lowBlock));
+        lowCrossoverHighPass.process (juce::dsp::ProcessContextReplacing<float>(midBlock));
+    
+        //secondo split
+    
+        for (int ch = 0; ch < numCh; ++ch)
+        {
+            highBuffer.copyFrom( ch, 0, midBuffer, ch, 0, numSampleUp);
+        }
+    
+        juce::dsp::AudioBlock<float> highBlock (highBuffer);
+    
+        highCrossoverLowPass.process (juce::dsp::ProcessContextReplacing<float>(midBlock));
+        highCrossoverHighPass.process (juce::dsp::ProcessContextReplacing<float>(highBlock));
+}
+
+void Primo_distoAudioProcessor::sumBand(const int numSampleUp, juce::dsp::AudioBlock<float>& upBlock, const int numCh)
+{
+        upBlock.clear(); // Pulisce il buffer di output
+        for (size_t ch = 0; ch < (size_t)numCh; ++ch)
+        {
+            auto* dest = upBlock.getChannelPointer (ch);
+            const auto* srcL = lowBuffer.getReadPointer (static_cast<int>(ch));
+            const auto* srcM = midBuffer.getReadPointer (static_cast<int>(ch));
+            const auto* srcH = highBuffer.getReadPointer (static_cast<int>(ch));
+    
+            for (int smp = 0; smp < numSampleUp; ++smp)
+            {
+                dest[smp] = srcL[smp] + srcM[smp] + srcH[smp];
+            }
+        }
+}
+
+void Primo_distoAudioProcessor::processBand(juce::AudioBuffer<float>& band, int numSamples, Transient_Shaper& tranShape, Distorsion_P& distoP, int numCh, bool transientOn, bool distoON, juce::Atomic<size_t>& moduleOrder)
+{
+    auto* l = band.getWritePointer(0);
+    auto* r = numCh > 1 ? band.getWritePointer(1) : nullptr; // controllo sempre che il canale destro esista
+    
+    for(int i = 0; i < numSamples; ++i)
+    {
+        float det = std::abs(l[i]);
+        if(r)
+        {
+            det = std::max(det, std::abs(r[i]));
+        }
+        
+        tranShape.processBlock(det); //analisi del transient shaper
+        
+        float gainMod = tranShape.getGainValue();
+        
+        //lambda per processare transiente
+        auto doTransient = [&]
+        {
+            if(transientOn)
+            {
+                l[i] *= gainMod;
+                if(r)
+                {
+                    r[i] *= gainMod;
+                }
+            }
+        };
+        //lambda per processare distorsione
+        auto doDisto = [&]
+        {
+            if(distoON)
+            {
+                distoP.processBlock(l[i]);
+                if(r)
+                {
+                    distoP.processBlock(r[i]);
+                }
+            }
+        };
+        
+        if(moduleOrder.get() == 0)
+        {
+            doTransient();
+            doDisto();
+        } else if(moduleOrder.get() == 1) {
+            doDisto();
+            doTransient();
+        }
+    }
 }
 
 void Primo_distoAudioProcessor::parameterChanged(const String& paramID, float newValue)
@@ -419,22 +370,34 @@ void Primo_distoAudioProcessor::synchAllParameters()
     parameterChanged(Parameters::nameDriveLow,              get(Parameters::nameDriveLow));
     parameterChanged(Parameters::nameDriveMid,              get(Parameters::nameDriveMid));
     parameterChanged(Parameters::nameDriveHigh,             get(Parameters::nameDriveHigh));
+    
     parameterChanged(Parameters::nameMode,                  get(Parameters::nameMode));
+    
     parameterChanged(Parameters::nameAttackLow,             get(Parameters::nameAttackLow));
     parameterChanged(Parameters::nameAttackMid,             get(Parameters::nameAttackMid));
     parameterChanged(Parameters::nameAttackHigh,            get(Parameters::nameAttackHigh));
+    
     parameterChanged(Parameters::nameSustainLow,            get(Parameters::nameSustainLow));
     parameterChanged(Parameters::nameSustainMid,            get(Parameters::nameSustainMid));
     parameterChanged(Parameters::nameSustainHigh,           get(Parameters::nameSustainHigh));
-    parameterChanged(Parameters::nameGainIn,                get(Parameters::nameGainIn));
-    parameterChanged(Parameters::nameGainOut,               get(Parameters::nameGainOut));
+    
+
     parameterChanged(Parameters::nameDriveBypassLow,        get(Parameters::nameDriveBypassLow));
     parameterChanged(Parameters::nameDriveBypassMid,        get(Parameters::nameDriveBypassMid));
     parameterChanged(Parameters::nameDriveBypassHigh,       get(Parameters::nameDriveBypassHigh));
+    
     parameterChanged(Parameters::nameTransientBypassLow,    get(Parameters::nameTransientBypassLow));
     parameterChanged(Parameters::nameTransientBypassMid,    get(Parameters::nameTransientBypassMid));
     parameterChanged(Parameters::nameTransientBypassHigh,   get(Parameters::nameTransientBypassHigh));
+    
+    parameterChanged(Parameters::nameFreqCrossLow,          get(Parameters::nameFreqCrossLow));
+    parameterChanged(Parameters::nameFreqCrossMid,          get(Parameters::nameFreqCrossMid));
+    
+    parameterChanged(Parameters::nameGainIn,                get(Parameters::nameGainIn));
+    parameterChanged(Parameters::nameGainOut,               get(Parameters::nameGainOut));
+    
     parameterChanged(Parameters::nameOrder,                 get(Parameters::nameOrder));
+    
 }
 
 MeterPersonale::MeteringDsp& Primo_distoAudioProcessor::linkMeter(int meterNumber)
@@ -454,20 +417,10 @@ MeterPersonale::MeteringDsp& Primo_distoAudioProcessor::linkMeter(int meterNumbe
 
 void Primo_distoAudioProcessor::updateModuleOrder(int orderChoice)
 {
-    // 0 = transientShaper -> distorsion
-    // 1 = distorsion -> transientShaper
-    moduleChain.clear();
-    
-    if(orderChoice == 1)
-    {
-        moduleChain.push_back(AudioModuleType::TransientShaperModule);
-        moduleChain.push_back(AudioModuleType::DistorsionModule);
-    }
-    else
-    {
-        moduleChain.push_back(AudioModuleType::DistorsionModule);
-        moduleChain.push_back(AudioModuleType::TransientShaperModule);
-    }
+        // 0 = transientShaper -> distorsion
+        // 1 = distorsion -> transientShaper
+        
+        moduleOrder.set(size_t(orderChoice));
 }
 
 void Primo_distoAudioProcessor::updateCrossoverFreq()
@@ -519,4 +472,5 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new Primo_distoAudioProcessor();
 }
+
 
